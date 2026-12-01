@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>社会化程度测试局 | 测测你的人情世故段位</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F4EDE2;
+    --paper-deep:#EAE0D0;
+    --ink:#1E2A27;
+    --ink-soft:#4C5A54;
+    --red:#C7522A;
+    --red-dark:#A63D1E;
+    --mustard:#E3A93C;
+    --teal:#3E6B62;
+    --line:rgba(30,42,39,.18);
+    --serif:"Noto Serif SC","Songti SC",STSong,serif;
+    --sans:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+    --mono:"DM Mono","Courier New",monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    min-height:100vh;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:var(--sans);
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+    background-image:
+      radial-gradient(rgba(30,42,39,.055) .7px, transparent .7px),
+      repeating-linear-gradient(0deg,transparent 0 39px,rgba(30,42,39,.035) 39px 40px);
+    background-size:7px 7px,100% 40px;
+  }
+  button{font-family:inherit;cursor:pointer}
+  .icon{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;display:inline-block;vertical-align:-3px}
+  /* ---------- left rail ---------- */
+  .rail{
+    position:fixed;left:0;top:0;bottom:0;width:92px;z-index:20;
+    border-right:1px solid var(--line);
+    background:rgba(244,237,226,.88);
+    backdrop-filter:blur(6px);
+    display:flex;flex-direction:column;align-items:center;justify-content:space-between;
+    padding:26px 0 22px;
+  }
+  .rail-mark{
+    width:46px;height:46px;border:1.5px solid var(--ink);border-radius:50%;
+    display:grid;place-items:center;font-family:var(--mono);font-size:15px;font-weight:500;
+    transform:rotate(-8deg);position:relative;
+  }
+  .rail-mark::after{content:"";position:absolute;width:34px;height:1px;background:var(--red);transform:rotate(-28deg)}
+  .rail-vertical{
+    writing-mode:vertical-rl;letter-spacing:.42em;font-family:var(--serif);
+    font-size:15px;font-weight:700;color:var(--ink-soft);
+  }
+  .rail-bottom{display:flex;flex-direction:column;align-items:center;gap:12px}
+  .rail-line{width:1px;height:56px;background:var(--line)}
+  .rail-num{font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:var(--ink-soft);transform:rotate(-90deg);white-space:nowrap}
+  /* ---------- shell ---------- */
+  .shell{margin-left:92px;min-height:100vh;position:relative}
+  .topbar{
+    display:flex;justify-content:space-between;align-items:center;
+    padding:26px clamp(28px,6vw,88px) 0;
+    font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;
+    color:var(--ink-soft);
+  }
+  .topbar .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--red);margin-right:8px;vertical-align:1px}
+  .screen{display:none;padding:clamp(28px,5vw,64px) clamp(28px,6vw,88px) 80px;max-width:1200px}
+  .screen.active{display:block;animation:screenIn .5s cubic-bezier(.2,.8,.2,1) both}
+  @keyframes screenIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+  /* ---------- intro ---------- */
+  .intro-grid{display:grid;grid-template-columns:repeat(12,1fr);gap:20px;align-items:start;position:relative}
+  .eyebrow{grid-column:1/10;font-family:var(--mono);font-size:12px;letter-spacing:.2em;color:var(--red);text-transform:uppercase;margin-bottom:6px}
+  .hero-title{grid-column:1/10;font-family:var(--serif);font-weight:900;font-size:clamp(58px,8.6vw,124px);line-height:.98;letter-spacing:-.04em;position:relative;z-index:2}
+  .hero-title .stroke{position:relative;display:inline-block;color:var(--ink)}
+  .hero-title .stroke::after{
+    content:"";position:absolute;left:-4px;right:-6px;bottom:.08em;height:.16em;
+    background:var(--red);z-index:1;transform:rotate(-1.5deg);opacity:.92;
+  }
+  .hero-sub{grid-column:1/8;font-family:var(--serif);font-size:clamp(17px,1.7vw,23px);line-height:1.9;color:var(--ink-soft);margin-top:14px;position:relative;z-index:2}
+  .hero-sub b{color:var(--ink);font-weight:700;border-bottom:3px solid var(--mustard)}
+  .intro-side{grid-column:9/13;position:relative;margin-top:8px;transform:rotate(2.2deg)}
+  .note-card{
+    background:#FFFBF3;border:1px solid var(--ink);padding:26px 26px 24px;
+    box-shadow:9px 10px 0 rgba(30,42,39,.13);position:relative;
+  }
+  .note-card::before{
+    content:"";position:absolute;top:-13px;left:50%;transform:translateX(-50%) rotate(-3deg);
+    width:88px;height:24px;background:rgba(227,169,60,.5);border:1px solid rgba(30,42,39,.12);
+  }
+  .note-card h3{font-family:var(--serif);font-size:18px;margin-bottom:16px;display:flex;align-items:center;gap:9px}
+  .note-card ul{list-style:none;display:grid;gap:11px}
+  .note-card li{font-size:13px;color:var(--ink-soft);display:flex;gap:9px;align-items:flex-start;line-height:1.5}
+  .note-card li .num{font-family:var(--mono);font-size:11px;color:var(--red);border:1px solid var(--red);width:20px;height:20px;display:grid;place-items:center;flex:none;border-radius:50%}
+  .stamp{
+    position:absolute;right:-16px;bottom:-42px;width:106px;height:106px;border:3px double var(--red);
+    border-radius:50%;display:grid;place-items:center;text-align:center;color:var(--red);
+    font-family:var(--serif);font-size:14px;font-weight:900;line-height:1.35;transform:rotate(-15deg);
+    background:rgba(244,237,226,.85);letter-spacing:.08em;
+  }
+  .intro-actions{grid-column:1/9;display:flex;align-items:center;gap:26px;margin-top:40px;flex-wrap:wrap;position:relative;z-index:3}
+  .btn-primary{
+    background:var(--ink);color:var(--paper);border:1px solid var(--ink);
+    padding:17px 30px;font-size:16px;font-weight:700;letter-spacing:.06em;
+    display:inline-flex;align-items:center;gap:16px;
+    box-shadow:6px 6px 0 var(--red);transition:transform .18s,box-shadow .18s;
+  }
+  .btn-primary:hover{transform:translate(-3px,-3px);box-shadow:10px 10px 0 var(--red)}
+  .btn-primary:active{transform:translate(3px,3px);box-shadow:2px 2px 0 var(--red)}
+  .btn-ghost{background:transparent;border:1px solid var(--ink);color:var(--ink);padding:16px 24px;font-size:14px;font-weight:700;display:inline-flex;align-items:center;gap:10px;transition:background .18s}
+  .btn-ghost:hover{background:var(--paper-deep)}
+  .meta-line{font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:var(--ink-soft);line-height:2}
+  .deco-number{
+    position:absolute;right:2%;top:6px;font-family:var(--serif);font-weight:900;
+    font-size:clamp(120px,18vw,260px);line-height:1;color:rgba(30,42,39,.045);z-index:0;pointer-events:none;
+  }
+  .footer-note{grid-column:1/13;margin-top:64px;border-top:1px solid var(--line);padding-top:16px;font-family:var(--mono);font-size:11px;letter-spacing:.12em;color:var(--ink-soft);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  /* ---------- quiz ---------- */
+  .quiz-head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:22px}
+  .quiz-kicker{font-family:var(--mono);font-size:12px;letter-spacing:.2em;color:var(--red);text-transform:uppercase}
+  .counter{font-family:var(--mono);font-size:clamp(30px,4vw,52px);letter-spacing:-.04em;line-height:1}
+  .counter small{font-size:14px;color:var(--ink-soft)}
+  .progress-track{height:10px;border:1px solid var(--ink);background:var(--paper-deep);overflow:hidden;position:relative}
+  .progress-fill{height:100%;width:0;background:repeating-linear-gradient(115deg,var(--red) 0 12px,var(--red-dark) 12px 24px);transition:width .4s cubic-bezier(.2,.8,.2,1)}
+  .progress-marks{display:flex;justify-content:space-between;margin-top:8px;font-family:var(--mono);font-size:10px;letter-spacing:.08em;color:var(--ink-soft)}
+  .quiz-body{position:relative;margin-top:clamp(32px,5vw,62px);max-width:860px}
+  .ghost-q{position:absolute;left:-22px;top:-72px;font-family:var(--serif);font-weight:900;font-size:150px;color:rgba(199,82,42,.09);line-height:1;pointer-events:none;z-index:0}
+  .cat-chip{display:inline-block;background:var(--mustard);color:var(--ink);font-family:var(--mono);font-size:11px;letter-spacing:.14em;padding:7px 13px;border:1px solid var(--ink);transform:rotate(-1.5deg);position:relative;z-index:1}
+  .question{font-family:var(--serif);font-weight:700;font-size:clamp(24px,3.4vw,40px);line-height:1.55;margin:22px 0 34px;position:relative;z-index:1}
+  .options{display:grid;gap:13px;position:relative;z-index:1}
+  .option{
+    display:flex;align-items:flex-start;gap:17px;text-align:left;width:100%;
+    background:#FFFBF3;border:1px solid var(--line);padding:17px 20px;
+    font-size:15px;line-height:1.65;color:var(--ink);transition:transform .18s,border-color .18s,background .18s,box-shadow .18s;
+  }
+  .option:hover{transform:translateX(7px);border-color:var(--ink);box-shadow:-5px 5px 0 var(--paper-deep)}
+  .option .key{font-family:var(--mono);font-size:13px;border:1px solid var(--ink);width:27px;height:27px;flex:none;display:grid;place-items:center;transition:background .18s,color .18s}
+  .option.selected{border-color:var(--red);background:#FDF1E7;box-shadow:-5px 5px 0 var(--red)}
+  .option.selected .key{background:var(--red);border-color:var(--red);color:#fff}
+  .quiz-nav{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-top:38px;max-width:860px}
+  .quiz-nav .hint{font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:var(--ink-soft)}
+  .btn-next:disabled{opacity:.35;cursor:not-allowed;box-shadow:none;transform:none}
+  /* ---------- result ---------- */
+  .result-top{display:grid;grid-template-columns:repeat(12,1fr);gap:24px;align-items:center}
+  .score-wrap{grid-column:1/5;position:relative;display:flex;justify-content:center}
+  .score-ring{width:min(300px,100%);transform:rotate(-90deg)}
+  .score-ring .track{fill:none;stroke:var(--paper-deep);stroke-width:13}
+  .score-ring .bar{fill:none;stroke:var(--red);stroke-width:13;stroke-linecap:butt;stroke-dasharray:754;stroke-dashoffset:754;transition:stroke-dashoffset 1.25s cubic-bezier(.2,.8,.2,1)}
+  .score-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .score-num{font-family:var(--serif);font-weight:900;font-size:clamp(62px,8vw,92px);line-height:1;letter-spacing:-.05em}
+  .score-num span:last-child{font-size:24px;margin-left:3px}
+  .score-label{font-family:var(--mono);font-size:11px;letter-spacing:.18em;color:var(--ink-soft);margin-top:8px}
+  .result-copy{grid-column:5/13;position:relative}
+  .result-tag{font-family:var(--mono);font-size:11px;letter-spacing:.18em;color:var(--red);text-transform:uppercase}
+  .level-title{font-family:var(--serif);font-weight:900;font-size:clamp(44px,6.2vw,86px);line-height:1.15;letter-spacing:-.03em;margin:10px 0 16px}
+  .level-title em{font-style:normal;position:relative;z-index:1}
+  .level-title em::after{content:"";position:absolute;left:-3px;right:-3px;bottom:4px;height:12px;background:var(--mustard);z-index:-1;transform:rotate(-1deg)}
+  .level-desc{font-family:var(--serif);font-size:clamp(16px,1.6vw,20px);line-height:1.95;color:var(--ink-soft);max-width:640px}
+  .level-quote{margin-top:18px;border-left:4px solid var(--red);padding-left:16px;font-size:14px;line-height:1.8;color:var(--ink)}
+  .result-section{margin-top:66px;display:grid;grid-template-columns:repeat(12,1fr);gap:30px}
+  .section-head{grid-column:1/13;border-bottom:1px solid var(--ink);padding-bottom:10px;display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+  .section-head h2{font-family:var(--serif);font-size:21px;font-weight:700}
+  .section-head span{font-family:var(--mono);font-size:11px;letter-spacing:.12em;color:var(--ink-soft)}
+  .dims{grid-column:1/8;display:grid;gap:20px;margin-top:6px}
+  .dim-name{display:flex;justify-content:space-between;font-size:14px;font-weight:700;margin-bottom:8px}
+  .dim-name b{font-family:var(--mono);font-size:14px;color:var(--red)}
+  .dim-track{height:12px;border:1px solid var(--ink);background:var(--paper-deep);position:relative;overflow:hidden}
+  .dim-fill{height:100%;width:0;background:var(--teal);transition:width 1s cubic-bezier(.2,.8,.2,1)}
+  .dim-note{font-size:12px;color:var(--ink-soft);margin-top:7px;line-height:1.6}
+  .portrait{grid-column:8/13;background:#FFFBF3;border:1px solid var(--ink);padding:24px;box-shadow:8px 8px 0 var(--paper-deep);transform:rotate(1deg);align-self:start;margin-top:6px}
+  .portrait h3{font-family:var(--serif);font-size:17px;margin-bottom:15px}
+  .tags{display:flex;flex-wrap:wrap;gap:9px}
+  .tag{border:1px solid var(--ink);padding:6px 11px;font-size:12px;font-weight:700;background:var(--paper)}
+  .tag.hot{background:var(--red);color:#fff;border-color:var(--red)}
+  .portrait p{font-size:13px;line-height:1.85;color:var(--ink-soft);margin-top:18px}
+  .result-actions{grid-column:1/13;display:flex;gap:16px;flex-wrap:wrap;margin-top:14px}
+  .toast{position:fixed;left:50%;bottom:34px;transform:translate(-50%,20px);background:var(--ink);color:var(--paper);padding:12px 22px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:100}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  /* ---------- responsive ---------- */
+  @media(max-width:900px){
+    .rail{width:100%;height:54px;bottom:auto;flex-direction:row;padding:0 20px;border-right:none;border-bottom:1px solid var(--line)}
+    .rail-mark{width:34px;height:34px;font-size:12px}
+    .rail-vertical{writing-mode:horizontal-tb;letter-spacing:.2em;font-size:13px}
+    .rail-bottom{display:none}
+    .shell{margin-left:0;padding-top:54px}
+    .hero-title,.hero-sub,.eyebrow,.intro-actions{grid-column:1/13}
+    .intro-side{grid-column:1/13;margin-top:26px;transform:rotate(1deg);max-width:420px}
+    .score-wrap{grid-column:1/13}
+    .result-copy{grid-column:1/13;text-align:center}
+    .level-desc{margin-left:auto;margin-right:auto}
+    .level-quote{text-align:left;max-width:560px;margin-left:auto;margin-right:auto}
+    .dims,.portrait{grid-column:1/13}
+    .portrait{transform:none}
+    .ghost-q{font-size:100px;top:-50px}
+  }
+  @media(max-width:560px){
+    .screen,.topbar{padding-left:20px;padding-right:20px}
+    .hero-title{font-size:clamp(50px,15vw,80px)}
+    .option{font-size:14px;padding:14px}
+    .stamp{width:84px;height:84px;font-size:12px;right:0;bottom:-32px}
+    .footer-note{margin-top:42px}
+  }
+  @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<aside class="rail" aria-hidden="true">
+  <div class="rail-mark">S</div>
+  <div class="rail-vertical">社会化程度测试局</div>
+  <div class="rail-bottom">
+    <div class="rail-line"></div>
+    <div class="rail-num">EST. 2026 · NO.007</div>
+  </div>
+</aside>
+
+<div class="shell">
+  <div class="topbar"><span><span class="dot"></span>Socialization Research Bureau</span><span>娱乐测试 / 仅供一乐</span></div>
+
+  <!-- INTRO -->
+  <section class="screen active" id="screen-intro">
+    <div class="deco-number">07</div>
+    <div class="intro-grid">
+      <div class="eyebrow">A Field Guide to Being a Grown-Up</div>
+      <h1 class="hero-title">社会化<br><span class="stroke">程度</span>测试</h1>
+      <p class="hero-sub">你在人情世故这条路上，<b>到底走了多远？</b><br>12 道情景题，测出你的社交段位。</p>
+
+      <div class="intro-side">
+        <div class="note-card">
+          <h3>
+            <svg class="icon" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            测试须知
+          </h3>
+          <ul>
+            <li><span class="num">1</span><span>共 12 题，凭第一直觉作答，不要过度思考。</span></li>
+            <li><span class="num">2</span><span>选那只「真实的你」，不是那只「理想的你」。</span></li>
+            <li><span class="num">3</span><span>结果分五个段位，从「未驯化」到「人精本精」。</span></li>
+          </ul>
+        </div>
+        <div class="stamp">限时<br>开测</div>
+      </div>
+
+      <div class="intro-actions">
+        <button class="btn-primary" id="start-btn">
+          开始测试
+          <svg class="icon" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </button>
+        <div class="meta-line">12 道题 · 约 3 分钟 · 无需登录<br><span id="last-score-line"></span></div>
+      </div>
+      <div class="footer-note"><span>本测试无任何科学依据，如有雷同纯属真实</span><span>SOCIALIZATION INDEX / VOL.07</span></div>
+    </div>
+  </section>
+
+  <!-- QUIZ -->
+  <section class="screen" id="screen-quiz">
+    <div class="quiz-head">
+      <div>
+        <div class="quiz-kicker">Scenario <span id="q-index">01</span> / 12</div>
+        <div class="counter"><span id="q-count">01</span><small> / 12</small></div>
+      </div>
+      <div class="meta-line" style="text-align:right">凭直觉选择<br>选完点下一题</div>
+    </div>
+    <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+    <div class="progress-marks"><span>未驯化</span><span>半熟</span><span>人精本精</span></div>
+
+    <div class="quiz-body">
+      <div class="ghost-q" id="ghost-q">01</div>
+      <span class="cat-chip" id="q-cat">人情洞察</span>
+      <h2 class="question" id="q-text"></h2>
+      <div class="options" id="q-options"></div>
+    </div>
+
+    <div class="quiz-nav">
+      <button class="btn-ghost" id="prev-btn">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>
+        上一题
+      </button>
+      <span class="hint" id="choose-hint">请选择一个答案</span>
+      <button class="btn-primary btn-next" id="next-btn" disabled>
+        <span id="next-label">下一题</span>
+        <svg class="icon" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </button>
+    </div>
+  </section>
+
+  <!-- RESULT -->
+  <section class="screen" id="screen-result">
+    <div class="result-top">
+      <div class="score-wrap">
+        <svg class="score-ring" viewBox="0 0 260 260" aria-hidden="true">
+          <circle class="track" cx="130" cy="130" r="120"></circle>
+          <circle class="bar" id="ring-bar" cx="130" cy="130" r="120"></circle>
+        </svg>
+        <div class="score-center">
+          <div class="score-num"><span id="score-num">0</span><span>%</span></div>
+          <div class="score-label">社会化程度</div>
+        </div>
+      </div>
+      <div class="result-copy">
+        <div class="result-tag">Your Socialization Profile</div>
+        <h2 class="level-title"><em id="level-title">资深老油条</em></h2>
+        <p class="level-desc" id="level-desc"></p>
+        <div class="level-quote" id="level-quote"></div>
+      </div>
+    </div>
+
+    <div class="result-section">
+      <div class="section-head"><h2>四维解剖报告</h2><span>PSYCHOGRAM / 4 AXES</span></div>
+      <div class="dims" id="dims"></div>
+      <div class="portrait">
+        <h3>你的社交标签</h3>
+        <div class="tags" id="tags"></div>
+        <p id="portrait-note"></p>
+      </div>
+      <div class="result-actions">
+        <button class="btn-primary" id="copy-btn">
+          <svg class="icon" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          复制战绩
+        </button>
+        <button class="btn-ghost" id="restart-btn">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+          再测一次
+        </button>
+      </div>
+    </div>
+  </section>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const DIM = {
+  renqing: {name:"人情洞察", desc:"读懂空气的能力"},
+  workplace:{name:"职场生存", desc:"成年人的协作修养"},
+  boundary:{name:"边界感", desc:"温柔地说不的本事"},
+  emotion:{name:"情绪稳定", desc:"场面人的自我修养"}
+};
+
+const QUESTIONS = [
+  {dim:"renqing", text:"领导在群里说了句「这个想法不错」，但半天没人接话，你会？", options:[
+    {t:"跟一句「确实，特别是XX那点很到位」，把话接住",s:3},
+    {t:"点个赞，先观察别人怎么说",s:2},
+    {t:"心里觉得一般，但保持沉默",s:1},
+    {t:"私聊同事：他是不是在暗示什么？",s:0}
+  ]},
+  {dim:"renqing", text:"同事说「我随便说两句啊，你别介意」，紧接着犀利点评你的方案，你？", options:[
+    {t:"笑着说「说到点子上了，我记下来改」",s:3},
+    {t:"「嗯嗯，有道理」，然后不再接话",s:2},
+    {t:"当场解释自己的思路和背景",s:1},
+    {t:"回一句「那你来做？」",s:0}
+  ]},
+  {dim:"renqing", text:"很久不联系的朋友突然发来一句「在吗」，你的第一反应是？", options:[
+    {t:"先回「在的，什么事？」",s:3},
+    {t:"等他正式说事再回",s:2},
+    {t:"装没看到，等他发第二句",s:1},
+    {t:"回「不在」",s:0}
+  ]},
+  {dim:"workplace", text:"下班前 10 分钟，领导丢来一个新任务说明早就要，你会？", options:[
+    {t:"「收到，我先梳理下，明早给您初稿」",s:3},
+    {t:"说「好的」，然后默默加班",s:2},
+    {t:"问一句「明天上班处理可以吗？」",s:1},
+    {t:"已读不回，第二天说没看到",s:0}
+  ]},
+  {dim:"workplace", text:"周报里有个数据写错了，领导已经转发给大老板，你会？", options:[
+    {t:"私聊领导：「刚发现一处笔误，已更正，附正确版本」",s:3},
+    {t:"在大群里发更正说明",s:2},
+    {t:"装不知道，下次注意",s:1},
+    {t:"反正是领导转的，跟我没关系",s:0}
+  ]},
+  {dim:"workplace", text:"同事把他的活推给你，说「你比较擅长」，你会？", options:[
+    {t:"「这次可以，下次咱们一起跟领导对齐下分工」",s:3},
+    {t:"帮着做了，但心里记一笔",s:2},
+    {t:"直接说「我这边也忙」",s:1},
+    {t:"「你找我们领导说去」",s:0}
+  ]},
+  {dim:"boundary", text:"亲戚聚会上，七大姑问你工资多少、有没有对象，你会？", options:[
+    {t:"「够花够花，对象在相亲市场排队呢哈哈」",s:3},
+    {t:"笑着说「秘密」，顺势转移话题",s:2},
+    {t:"沉默微笑，等话题自己过去",s:1},
+    {t:"「关你什么事」",s:0}
+  ]},
+  {dim:"boundary", text:"晚上 11 点，同事在工作群 @ 你问一个不急的问题，你会？", options:[
+    {t:"回一句「收到，明早处理」，然后安心睡觉",s:3},
+    {t:"秒回，还主动多干一点",s:2},
+    {t:"已读不回，但躺在床上有点焦虑",s:1},
+    {t:"群里回「下班时间请尊重一下」",s:0}
+  ]},
+  {dim:"boundary", text:"好朋友第三次临时放你鸽子，你？", options:[
+    {t:"「行吧，下次提前说，我好安排」",s:3},
+    {t:"说「没事」，但下次不再主动约",s:2},
+    {t:"继续等，觉得朋友就该包容",s:1},
+    {t:"当场拉黑，绝不内耗",s:0}
+  ]},
+  {dim:"emotion", text:"饭局上有人当众拿你开涮，场面有点尴尬，你？", options:[
+    {t:"接住玩笑自嘲一句，把气氛带过去",s:3},
+    {t:"笑笑不说话，顺势转移话题",s:2},
+    {t:"当场黑脸，气氛瞬间凝固",s:1},
+    {t:"记在小本本上，日后慢慢算",s:0}
+  ]},
+  {dim:"emotion", text:"消息发出去，对方两小时没回，你会？", options:[
+    {t:"该干嘛干嘛，等他有空再说",s:3},
+    {t:"再发一条「？」试探一下",s:2},
+    {t:"反复翻聊天记录，怀疑自己说错话",s:1},
+    {t:"直接打电话质问",s:0}
+  ]},
+  {dim:"emotion", text:"被人评价「你真单纯 / 太实诚了」，你心里会？", options:[
+    {t:"明白这既是夸也是提醒，笑笑说「还得修炼」",s:3},
+    {t:"觉得这是好话，挺开心",s:2},
+    {t:"表面笑笑，心里很不是滋味",s:1},
+    {t:"当场反驳「我这是真诚」",s:0}
+  ]}
+];
+
+const LEVELS = [
+  {min:85,title:"人情世故满级",desc:"社交雷达全开，进可掌控饭局节奏，退能守住自我边界。你已是传说中的「人精本精」，很多人的人生课题在你这里只是基础操作。",quote:"「不是我圆滑，是我见过太多场面。」",tags:["人精本精","气氛组长","读空气大师","分寸感天花板"]},
+  {min:65,title:"资深老油条",desc:"你已经深谙成年人的协作之道，懂分寸、会来事，知道什么时候该说「收到」，什么时候该笑着说「不」。偶尔的真诚反而成了稀缺品。",quote:"「上班是工作，下班是人生，我都想要。」",tags:["懂事儿","职场生存者","高情商选手","外圆内方"]},
+  {min:45,title:"半熟社会人",desc:"你已经开始读懂空气，知道有些话不能直说，有些锅不能乱背。但在真诚和世故之间，你还会偶尔摇摆——这恰恰是最真实的阶段。",quote:"「我尽量体面，但偶尔也想做回小孩。」",tags:["半熟","可塑性极强","偶尔钝感","真诚待升级"]},
+  {min:25,title:"清澈大学生",desc:"世界在你眼里还是黑白分明的，你觉得对的就是对的。你的真诚是一种稀缺的武器，但也要小心被「我随便说两句」的人偷袭。",quote:"「世界应该是什么样，我就按什么样活。」",tags:["清澈","直球选手","易被拿捏","潜力股"]},
+  {min:0,title:"未驯化人类",desc:"你活在自己的节奏里，不读空气、不装、不内耗。在人情世故的地图上，你属于未被开发的处女地——有人说这叫清流，有人叫「你看着办吧」。",quote:"「不必合群，我自成一派。」",tags:["野生","反内耗战士","一股清流","人间真实"]}
+];
+
+let answers = new Array(QUESTIONS.length).fill(null);
+let current = 0;
+let lastResult = null;
+const $ = id => document.getElementById(id);
+
+function showScreen(id){
+  document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+  $(id).classList.add("active");
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function renderQuestion(){
+  const q = QUESTIONS[current];
+  const n = String(current+1).padStart(2,"0");
+  $("q-count").textContent = n;
+  $("q-index").textContent = n;
+  $("ghost-q").textContent = n;
+  $("q-cat").textContent = DIM[q.dim].name + " / " + DIM[q.dim].desc;
+  $("q-text").textContent = q.text;
+  $("progress-fill").style.width = ((current)/QUESTIONS.length*100) + "%";
+  $("q-options").innerHTML = q.options.map((o,i)=>
+    `<button class="option ${answers[current]===i?"selected":""}" data-i="${i}"><span class="key">${"ABCD"[i]}</span><span>${o.t}</span></button>`
+  ).join("");
+  document.querySelectorAll(".option").forEach(btn=>{
+    btn.addEventListener("click",()=>{
+      answers[current] = Number(btn.dataset.i);
+      document.querySelectorAll(".option").forEach(b=>b.classList.remove("selected"));
+      btn.classList.add("selected");
+      $("next-btn").disabled = false;
+      $("choose-hint").textContent = "已选择，可以继续";
+    });
+  });
+  $("next-btn").disabled = answers[current]===null;
+  $("choose-hint").textContent = answers[current]===null ? "请选择一个答案" : "已选择，可以继续";
+  $("next-label").textContent = current===QUESTIONS.length-1 ? "看结果" : "下一题";
+  $("prev-btn").style.visibility = current===0 ? "hidden" : "visible";
+}
+
+function computeResult(){
+  let total = 0;
+  const dimSum = {renqing:0,workplace:0,boundary:0,emotion:0};
+  const dimCount = {renqing:0,workplace:0,boundary:0,emotion:0};
+  QUESTIONS.forEach((q,i)=>{
+    const s = q.options[answers[i]].s;
+    total += s;
+    dimSum[q.dim] += s;
+    dimCount[q.dim]++;
+  });
+  const percent = Math.round(total/(QUESTIONS.length*3)*100);
+  const dims = {};
+  Object.keys(DIM).forEach(k=>{ dims[k] = Math.round(dimSum[k]/(dimCount[k]*3)*100); });
+  return {percent,dims,level:LEVELS.find(l=>percent>=l.min)};
+}
+
+function renderResult(){
+  const r = computeResult();
+  lastResult = r;
+  $("score-num").textContent = r.percent;
+  $("level-title").textContent = r.level.title;
+  $("level-desc").textContent = r.level.desc;
+  $("level-quote").textContent = r.level.quote;
+
+  const outer = 2*Math.PI*120;
+  const bar = $("ring-bar");
+  bar.style.strokeDasharray = outer;
+  bar.style.strokeDashoffset = outer;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    bar.style.strokeDashoffset = outer*(1-r.percent/100);
+  }));
+
+  const notes = {
+    renqing:["读空气能力偏弱，别人递的话头记得接一下","能听懂弦外之音，但偶尔还是会慢半拍","社交雷达灵敏，你很会给人台阶"],
+    workplace:["职场里你更习惯硬扛，记得适当求助","分寸拿捏得当，是靠谱的协作对象","成熟度很高，懂得争取也懂得体面"],
+    boundary:["边界有点模糊，你的善意需要加一道门","温柔中带着原则，这个比例刚刚好","你非常懂得保护自己，也不伤害别人"],
+    emotion:["情绪容易被场面带走，先深呼吸三秒","多数场面你hold得住，偶尔会内耗","泰山崩于前而色不变，说的就是你"]
+  };
+  $("dims").innerHTML = Object.keys(DIM).map(k=>{
+    const v = r.dims[k];
+    const note = v>=70?notes[k][2]:v>=40?notes[k][1]:notes[k][0];
+    return `<div><div class="dim-name"><span>${DIM[k].name}</span><b>${v}</b></div><div class="dim-track"><div class="dim-fill" data-w="${v}"></div></div><div class="dim-note">${note}</div></div>`;
+  }).join("");
+  requestAnimationFrame(()=>document.querySelectorAll(".dim-fill").forEach(f=>{f.style.width=f.dataset.w+"%"}));
+
+  $("tags").innerHTML = r.level.tags.map((t,i)=>`<span class="tag ${i<2?"hot":""}">${t}</span>`).join("");
+  $("portrait-note").textContent = `你的「${DIM[Object.keys(DIM).sort((a,b)=>r.dims[b]-r.dims[a])[0]].name}」能力最突出。记住：社会化不是变成大人，而是知道自己想做哪种大人。`;
+  try{localStorage.setItem("socialization-last",JSON.stringify({percent:r.percent,title:r.level.title}));}catch(e){}
+  showScreen("screen-result");
+}
+
+function toast(msg){
+  const t = $("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toast.timer);
+  toast.timer = setTimeout(()=>t.classList.remove("show"),2000);
+}
+
+$("start-btn").addEventListener("click",()=>{
+  answers = new Array(QUESTIONS.length).fill(null);
+  current = 0;
+  renderQuestion();
+  showScreen("screen-quiz");
+});
+$("prev-btn").addEventListener("click",()=>{ if(current>0){current--;renderQuestion();} });
+$("next-btn").addEventListener("click",()=>{
+  if(answers[current]===null) return;
+  if(current<QUESTIONS.length-1){current++;renderQuestion();}
+  else renderResult();
+});
+$("restart-btn").addEventListener("click",()=>{
+  answers = new Array(QUESTIONS.length).fill(null);
+  current = 0;
+  renderQuestion();
+  showScreen("screen-quiz");
+});
+$("copy-btn").addEventListener("click",async()=>{
+  if(!lastResult) return;
+  const r = lastResult;
+  const text = `我的社会化程度是 ${r.percent}%｜${r.level.title}\n人情洞察 ${r.dims.renqing} · 职场生存 ${r.dims.workplace} · 边界感 ${r.dims.boundary} · 情绪稳定 ${r.dims.emotion}\n来测测你是哪种段位的社会人。`;
+  try{
+    await navigator.clipboard.writeText(text);
+    toast("战绩已复制，去分享吧");
+  }catch(e){
+    const ta=document.createElement("textarea");ta.value=text;document.body.appendChild(ta);ta.select();
+    document.execCommand("copy");ta.remove();toast("战绩已复制，去分享吧");
+  }
+});
+try{
+  const saved = JSON.parse(localStorage.getItem("socialization-last"));
+  if(saved)$("last-score-line").textContent = `上次成绩：${saved.percent}% · ${saved.title}`;
+}catch(e){}
+</script>
+</body>
+</html>
